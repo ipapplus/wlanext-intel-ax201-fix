@@ -1,25 +1,31 @@
-# إصلاح تسرب ذاكرة wlanext.exe مع Intel AX201
+# Workaround for the Intel AX201 wlanext.exe memory leak
 
-عند اختبار تعريف Intel Wi-Fi `24.80.0.2`، نمت الذاكرة الخاصة لعملية `wlanext.exe` أثناء تحميل امتداد `IntelIHVRouter14.dll`. اختفت العملية عند تعطيل تسجيل الامتداد، وعادت مع نمو الذاكرة عند استرجاعه. بعد تطبيق المعالجة، بقيت العملية غائبة طوال اختبار مدته عشر دقائق، واستمر اتصال Wi-Fi.
+On a system running Intel Wi-Fi driver `24.80.0.2`, the private memory used by `wlanext.exe` grew while it hosted `IntelIHVRouter14.dll`. The process exited when the extension registration was disabled. Restoring the registration brought the process back and memory usage started climbing again. After reapplying the workaround, the process stayed absent throughout a 10-minute test and Wi-Fi remained connected.
 
-السكربت مخصص لبطاقة Intel AX201 بمعرّف العتاد `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. يحفظ قيمة تسجيل الامتداد الأصلية ويعيد تشغيل خدمة WLAN AutoConfig. قد ينقطع Wi-Fi لثوانٍ. بعض ميزات Intel الخاصة قد تعتمد على الامتداد، وقد يعيد تحديث التعريف تسجيله.
+The script targets the Intel AX201 with hardware ID `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. It saves the original registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect. Intel-specific features may depend on the extension, and a driver update may register it again.
 
-## التشغيل بعد تثبيت ويندوز
+## Apply after reinstalling Windows
 
-1. ثبّت تعريف Wi-Fi.
-2. نزّل `Fix-WlanExt.ps1` وافتح Windows PowerShell كمسؤول في المجلد الموجود فيه الملف.
-3. عاين التغيير باستخدام `-WhatIf` ثم نفّذ الأمر بدونه إذا ظهرت البطاقة المتوقعة.
+1. Install the Wi-Fi driver.
+2. Download `Fix-WlanExt.ps1` and open Windows PowerShell as administrator in the folder containing the script.
+3. Run the first command to preview the change. If it identifies the expected adapter, run the second command to apply it.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1 -WhatIf
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1
 ```
 
-## استرجاع الإعداد الأصلي
+## Verify the workaround
+
+After Wi-Fi reconnects, check that `netsh wlan show drivers` no longer lists the Intel extension path. Use the second command to check whether the process is running. An empty result means it is absent.
+
+```powershell
+netsh wlan show drivers
+Get-Process wlanext -ErrorAction SilentlyContinue
+```
+
+## Restore the original registration
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1 -Restore
 ```
-
-للتحقق بعد عودة الاتصال، شغّل `netsh wlan show drivers` وتأكد من غياب مسار امتداد Intel، ثم افحص وجود العملية باستخدام `Get-Process wlanext -ErrorAction SilentlyContinue`.
-
