@@ -4,6 +4,12 @@ On a system running Intel Wi-Fi driver `24.80.0.2`, the private memory used by `
 
 The script targets the Intel AX201 with hardware ID `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. It saves the original registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect. Intel-specific features may depend on the extension, and a driver update may register it again.
 
+## Task Manager capture
+
+Windows Task Manager shows the Windows Wireless LAN 802.11 Extensibility Framework process using 756.4 MB of memory.
+
+![Task Manager showing the wireless LAN extensibility process using 756.4 MB of memory](images/wlanext-task-manager.jpg)
+
 ## Apply after reinstalling Windows
 
 1. Install the Wi-Fi driver.
