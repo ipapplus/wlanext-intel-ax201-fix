@@ -13,8 +13,17 @@ Windows Task Manager shows the Windows Wireless LAN 802.11 Extensibility Framewo
 ## Apply after reinstalling Windows
 
 1. Install the Wi-Fi driver.
-2. Download `Fix-WlanExt.ps1` and open Windows PowerShell as administrator in the folder containing the script.
-3. Run the first command to preview the change. If it identifies the expected adapter, run the second command to apply it.
+2. Download `Fix-WlanExt.ps1` and `Fix-WlanExt.bat` into the same folder.
+3. Double-click `Fix-WlanExt.bat`. It requests administrator rights, then runs the script.
+
+To preview the change first, or to restore the original registration, run the batch file from a terminal with the same switches the script accepts:
+
+```bat
+Fix-WlanExt.bat -WhatIf
+Fix-WlanExt.bat -Restore
+```
+
+Or run the PowerShell script directly. Open Windows PowerShell as administrator in the folder containing the script, run the first command to preview the change, and if it identifies the expected adapter, run the second command to apply it.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1 -WhatIf
