@@ -2,9 +2,11 @@
 
 ## العربي
 
-حل مؤقت لتسرب ذاكرة `wlanext.exe` مع كرت Intel AX201 وتعريف Wi-Fi إصدار `24.80.0.2`. العملية تستهلك الذاكرة وتزيد مع الوقت وهي مشغّلة `IntelIHVRouter14.dll`.
+حل مؤقت لتسرب ذاكرة `wlanext.exe` مع كرت Intel AX201. التسرب موجود في تعريفات الواي فاي من 2024 وطالع، وكل تحديث للتعريف يرجّع تسجيل إضافة Intel من جديد فيرجع التسريب معه.
 
-السكربت يحفظ تسجيل الإضافة الأصلي، ويعطّل تحميلها، ويعيد تشغيل خدمة WLAN AutoConfig. الواي فاي ممكن يفصل لحظات ويرجع، وبعض مزايا Intel ممكن تعتمد على الإضافة ذي. وتحديث التعريف ممكن يرجّع تسجيلها من جديد.
+السكربت يحفظ تسجيل الإضافة الأصلي، ويعطّل تحميلها، ويعيد تشغيل خدمة WLAN AutoConfig. الواي فاي ممكن يفصل لحظات ويرجع، وبعض مزايا Intel ممكن تعتمد على الإضافة ذي.
+
+بعد أي تحديث لتعريف الواي فاي، شغّل السكربت من جديد. النسخة الحالية تتعامل مع وجود التسجيل الأصلي والنسخة الاحتياطية معًا، وتقبل أي ملف `IntelIHVRouter*.dll`.
 
 ### الاستخدام
 
@@ -22,35 +24,38 @@ Fix-WlanExt.bat -Restore
 ---
 
 ## English
-On a system running Intel Wi-Fi driver `24.80.0.2`, the private memory used by `wlanext.exe` grew while it hosted `IntelIHVRouter14.dll`. The process exited when the extension registration was disabled. Restoring the registration brought the process back and memory usage started climbing again. After reapplying the workaround, the process stayed absent throughout a 10-minute test and Wi-Fi remained connected.
 
-The script targets the Intel AX201 with hardware ID `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. It saves the original registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect. Intel-specific features may depend on the extension, and a driver update may register it again.
+Workaround for the `wlanext.exe` memory leak with the Intel AX201. The leak is present in Intel Wi-Fi drivers from 2024 onward, and every driver update registers the Intel extension again, bringing the leak back with it.
 
-## Task Manager capture
+The script targets the Intel AX201 with hardware ID `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. It saves the original extension registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect, and Intel-specific features may depend on the extension.
 
-Windows Task Manager shows the Windows Wireless LAN 802.11 Extensibility Framework process using 756.4 MB of memory.
+Run the script again after every Wi-Fi driver update. The current version handles the original registration and the backup existing at the same time, and accepts any `IntelIHVRouter*.dll` file.
 
-![Task Manager showing the wireless LAN extensibility process using 756.4 MB of memory](images/wlanext-task-manager.jpg)
-
-## Apply after reinstalling Windows
+### Usage
 
 1. Install the Wi-Fi driver.
 2. Download `Fix-WlanExt.ps1` and `Fix-WlanExt.bat` into the same folder.
-3. Double-click `Fix-WlanExt.bat`. It requests administrator rights, then runs the script.
+3. Double-click `Fix-WlanExt.bat`. It requests administrator rights, then applies the workaround.
 
-To preview the change first, or to restore the original registration, run the batch file from a terminal with the same switches the script accepts:
+To preview the change first, or to restore the original registration:
 
 ```bat
 Fix-WlanExt.bat -WhatIf
 Fix-WlanExt.bat -Restore
 ```
 
-Or run the PowerShell script directly. Open Windows PowerShell as administrator in the folder containing the script, run the first command to preview the change, and if it identifies the expected adapter, run the second command to apply it.
+Or run the PowerShell script directly from an administrator PowerShell window in the folder containing the script:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1 -WhatIf
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Fix-WlanExt.ps1
 ```
+
+## Task Manager capture
+
+Windows Task Manager shows the Windows Wireless LAN 802.11 Extensibility Framework process using 756.4 MB of memory.
+
+![Task Manager showing the wireless LAN extensibility process using 756.4 MB of memory](images/wlanext-task-manager.jpg)
 
 ## Verify the workaround
 
