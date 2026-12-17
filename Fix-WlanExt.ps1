@@ -20,7 +20,12 @@ if (-not (Test-Path -LiteralPath $key)) {
 $entry = Get-Item -LiteralPath $key
 $names = $entry.GetValueNames()
 if ($names -contains $active -and $names -contains $backup) {
-    throw 'Both entries exist. The driver may have been updated. Inspect the registration before changing it.'
+    if ($Restore) {
+        Remove-ItemProperty -LiteralPath $key -Name $active
+    } else {
+        Remove-ItemProperty -LiteralPath $key -Name $backup
+    }
+    $names = (Get-Item -LiteralPath $key).GetValueNames()
 }
 if ($Restore) { $from = $backup; $to = $active }
 else { $from = $active; $to = $backup }
@@ -28,7 +33,7 @@ if ($names -notcontains $from) {
     Write-Output 'The registration is already in the requested state.'
     return
 }
-if ([Environment]::ExpandEnvironmentVariables([string]$entry.GetValue($from)) -ine "$env:SystemRoot\System32\IntelIHVRouter14.dll") {
+if ([Environment]::ExpandEnvironmentVariables([string]$entry.GetValue($from)) -notlike "$env:SystemRoot\System32\IntelIHVRouter*.dll") {
     throw 'Unexpected extension DLL. Check the installed driver before applying this script.'
 }
 $originalProfile = Get-NetConnectionProfile -InterfaceIndex $adapter.ifIndex -ErrorAction SilentlyContinue
