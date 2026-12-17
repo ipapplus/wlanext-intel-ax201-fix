@@ -1,8 +1,8 @@
-# Workaround for the Intel AX201 wlanext.exe memory leak
+# Workaround for the Intel AX wlanext.exe memory leak
 
 ## العربي
 
-حل مؤقت لتسرب ذاكرة `wlanext.exe` مع كرت Intel AX201. التسرب موجود في تعريفات الواي فاي من 2024 وطالع، وكل تحديث للتعريف يرجّع تسجيل إضافة Intel من جديد فيرجع التسريب معه.
+حل مؤقت لتسرب ذاكرة `wlanext.exe` مع كروت Intel AX مثل AX201 وAX210 وAX211. التسرب موجود في تعريفات الواي فاي من 2024 وطالع، وكل تحديث للتعريف يرجّع تسجيل إضافة Intel من جديد فيرجع التسريب معه.
 
 السكربت يحفظ تسجيل الإضافة الأصلي، ويعطّل تحميلها، ويعيد تشغيل خدمة WLAN AutoConfig. الواي فاي ممكن يفصل لحظات ويرجع، وبعض مزايا Intel ممكن تعتمد على الإضافة ذي.
 
@@ -25,9 +25,9 @@ Fix-WlanExt.bat -Restore
 
 ## English
 
-Workaround for the `wlanext.exe` memory leak with the Intel AX201. The leak is present in Intel Wi-Fi drivers from 2024 onward, and every driver update registers the Intel extension again, bringing the leak back with it.
+Workaround for the `wlanext.exe` memory leak with Intel AX cards such as the AX201, AX210 and AX211. The leak is present in Intel Wi-Fi drivers from 2024 onward, and every driver update registers the Intel extension again, bringing the leak back with it.
 
-The script targets the Intel AX201 with hardware ID `PCI\VEN_8086&DEV_51F0&SUBSYS_00748086`. It saves the original extension registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect, and Intel-specific features may depend on the extension.
+The script finds Intel Wi-Fi adapters with the extension registered. It saves the original extension registration, disables loading the extension, and restarts WLAN AutoConfig. Wi-Fi may briefly disconnect, and Intel-specific features may depend on the extension.
 
 Run the script again after every Wi-Fi driver update. The current version handles the original registration and the backup existing at the same time, and accepts any `IntelIHVRouter*.dll` file.
 
